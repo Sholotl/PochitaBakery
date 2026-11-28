@@ -12,9 +12,9 @@ import model.Order;
 import java.sql.*;
 
 public class PochitaRepository {
-    private static final String URL = "jdbc:sqlite:data/pochita.db";
+    private static final String URL = "jdbc:sqlite:Backend/data/pochita.db";
 
-    //==== Method to get a database connection =====
+    //============= Method to get a database connection =============
     private Connection getConnection() throws SQLException 
     {
         Connection connection = DriverManager.getConnection(URL);

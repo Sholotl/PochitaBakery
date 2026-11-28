@@ -1,3 +1,8 @@
+/*
+This class handles the business logic for clients and orders,
+validating data before calling PochitaRepository.
+*/
+
 package service;
 
 import model.Cake;
@@ -6,33 +11,52 @@ import model.Order;
 import repository.PochitaRepository;
 
 public class PochitaBakery {
-
     private final PochitaRepository repository;
 
     public PochitaBakery(PochitaRepository repository) {
         this.repository = repository;
     }
 
-    public Client addClient(String name, String phone) {
+    /* __________________________________________________________
+    Adds a new order for either a new or an existing client. 
+    Cake and delivery date validations are handled by the frontend.
+    clientId default = 0
+    ___________________________________________________________ */ 
 
+    public Order addOrder(
+                    boolean newClient, int clientId, String name, String phone,
+                    String flavor, String cover, String toppings,
+                    String shape, String size, int floors, String deliveryDate) 
+    {
+        Client client;
+        Cake cake; 
+
+        if (newClient) 
+           { client = addClient(name, phone); }
+        else 
+        {
+            client = repository.findClientById(clientId);
+            if (client == null) 
+                { throw new IllegalArgumentException("Client ID does not match any existing client."); }
+        } 
+
+        cake = new Cake(flavor, cover, toppings, shape, size, floors);
+        return repository.insertOrder(client, cake, deliveryDate.trim());
+    } //___________________________________________________________
+
+
+    // Method to add a new client, validating the input and checking for duplicates
+    private Client addClient(String name, String phone) 
+    {
         if (name == null || name.isBlank() || phone == null || phone.isBlank()) 
-            {throw new IllegalArgumentException("Nombre y teléfono son obligatorios.");}
+            { throw new IllegalArgumentException("Name and phone are required."); }
 
-        if (repository.clientExists(name.trim(), phone.trim())) 
-            {throw new IllegalArgumentException("Ese cliente ya está registrado.");}
+        String cleanName = name.trim();
+        String cleanPhone = phone.trim();
 
-        return repository.insertClient(name.trim(), phone.trim());
-    }
+        if (repository.clientExists(cleanName, cleanPhone)) 
+            { throw new IllegalArgumentException("Client is already registered."); }
 
-    public Order addOrder(int clientId, Cake cake, String deliveryDate) {
-        Client client = repository.findClientById(clientId);
-
-        if (client == null) 
-            { throw new IllegalArgumentException("Ese ID no coincide con ningún cliente."); }
-
-        if (cake.getFloors() < 1 || cake.getFloors() > 3) 
-            { throw new IllegalArgumentException("Los pisos deben ser entre 1 y 3.");}
-
-        return repository.insertOrder(client, cake, deliveryDate);
+        return repository.insertClient(cleanName, cleanPhone);
     }
 }
