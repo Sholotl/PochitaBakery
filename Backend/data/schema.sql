@@ -17,7 +17,5 @@ CREATE TABLE IF NOT EXISTS orders (
     size          TEXT NOT NULL,
     floors        INTEGER NOT NULL CHECK (floors BETWEEN 1 AND 3),
     delivery_date TEXT NOT NULL,
-    status        TEXT NOT NULL DEFAULT 'PENDING'
-                  CHECK (status IN ('PENDING', 'COMPLETED', 'CANCELLED')),
     FOREIGN KEY (client_id) REFERENCES clients(id)
 );

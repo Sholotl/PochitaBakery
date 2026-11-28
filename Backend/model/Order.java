@@ -10,15 +10,13 @@ public class Order {
     private final Client client;
     private final Cake cake;
     private final String deliveryDate;
-    private String status;
 
-    public Order(int id, Client client, Cake cake, String deliveryDate, String status) {
+    public Order(int id, Client client, Cake cake, String deliveryDate) {
 
         this.id = id;
         this.client = client;
         this.cake = cake;
         this.deliveryDate = deliveryDate;
-        this.status = status;
     }
     
     public double getTotalPrice() {
@@ -39,13 +37,5 @@ public class Order {
 
     public String getDeliveryDate() {
         return deliveryDate;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 }

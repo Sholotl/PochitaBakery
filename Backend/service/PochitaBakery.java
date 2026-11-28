@@ -41,6 +41,7 @@ public class PochitaBakery {
         } 
 
         cake = new Cake(flavor, cover, toppings, shape, size, floors);
+        
         return repository.insertOrder(client, cake, deliveryDate.trim());
     } 
 
@@ -84,5 +85,17 @@ public class PochitaBakery {
     {
         if (!repository.dropClient(clientId)) 
             { throw new IllegalArgumentException("Client ID does not match any existing client."); }
-    } 
+    }
+    
+    /* __________________________________________________________
+    Returns an order by its ID.
+    Throws an exception if no order exists with that ID.
+    ___________________________________________________________ */
+    public Order getOrderById(int orderId) 
+    {
+        Order order = repository.findOrderById(orderId);
+        if (order == null) 
+            { throw new IllegalArgumentException("Order ID does not match any existing order."); }
+        return order;
+    }
 }
