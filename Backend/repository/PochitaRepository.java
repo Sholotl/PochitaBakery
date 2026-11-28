@@ -23,7 +23,10 @@ public class PochitaRepository {
     }
     //===============================================================
 
-    // Method to insert a new order into the database
+    /* __________________________________________________________
+    Inserts a new order into the database and returns it
+    with its generated ID and PENDING status.
+    ___________________________________________________________ */
     public Order insertOrder(Client client, Cake cake, String deliveryDate) 
     {
         String sql = "INSERT INTO orders (client_id, flavor, cover, toppings, shape, size, floors, delivery_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -46,7 +49,10 @@ public class PochitaRepository {
         }
     }
 
-    // Method to insert a new client into the database
+    /* __________________________________________________________
+    Inserts a new client into the database and returns it
+    with its generated ID.
+    ___________________________________________________________ */
     public Client insertClient(String name, String phone) 
     {
         String sql = "INSERT INTO clients (name, phone) VALUES (?, ?)";
@@ -69,7 +75,10 @@ public class PochitaRepository {
         }
     }
 
-    // Method to check if a client already exists in the database
+    /* __________________________________________________________
+    Checks if a client with the given name and phone
+    already exists in the database.
+    ___________________________________________________________ */
     public boolean clientExists(String name, String phone) 
     {
         String sql = "SELECT 1 FROM clients WHERE name = ? AND phone = ?";
@@ -88,7 +97,9 @@ public class PochitaRepository {
         }
     }
 
-    // Method to find a client by ID in the database
+    /* __________________________________________________________
+    Finds and returns a client by ID, or null if not found.
+    ___________________________________________________________ */
     public Client findClientById(int id) 
     {
         String sql = "SELECT id, name, phone FROM clients WHERE id = ?";
@@ -104,4 +115,42 @@ public class PochitaRepository {
             throw new RuntimeException(e);
         }
     }
-} // end of PochitaRepository class
+
+    /* __________________________________________________________
+    Deletes an order by ID and returns true if a row was deleted.
+    ___________________________________________________________ */
+    public boolean dropOrder(int orderId) 
+    {
+        String sql = "DELETE FROM orders WHERE id = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, orderId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /* __________________________________________________________
+    Deletes all orders for a client and then deletes the client.
+    Returns true if the client existed and was deleted.
+    ___________________________________________________________ */
+    public boolean dropClient(int clientId) 
+    {
+        String deleteOrdersSql = "DELETE FROM orders WHERE client_id = ?";
+        String deleteClientSql = "DELETE FROM clients WHERE id = ?";
+
+        try (Connection conn = getConnection();
+             PreparedStatement ordersStmt = conn.prepareStatement(deleteOrdersSql);
+             PreparedStatement clientStmt = conn.prepareStatement(deleteClientSql)) {
+
+            ordersStmt.setInt(1, clientId);
+            ordersStmt.executeUpdate();
+
+            clientStmt.setInt(1, clientId);
+            return clientStmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+}

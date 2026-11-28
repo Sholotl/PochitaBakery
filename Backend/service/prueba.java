@@ -9,6 +9,6 @@ public class prueba {
         PochitaRepository repository = new PochitaRepository();
         PochitaBakery bakery = new PochitaBakery(repository);
 
-        bakery.addOrder(true,1, "John Doe", "1234567890", "STRAWBERRY", "Fondant", "Sprinkles", "Round", "Medium", 2, "14-ago-2007");
+        bakery.deleteClient(1);;
     }
 }

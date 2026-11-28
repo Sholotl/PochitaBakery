@@ -1,7 +1,7 @@
-/*
+/*-------
 This class handles the business logic for clients and orders,
 validating data before calling PochitaRepository.
-*/
+-------*/
 
 package service;
 
@@ -42,10 +42,13 @@ public class PochitaBakery {
 
         cake = new Cake(flavor, cover, toppings, shape, size, floors);
         return repository.insertOrder(client, cake, deliveryDate.trim());
-    } //___________________________________________________________
+    } 
 
 
-    // Method to add a new client, validating the input and checking for duplicates
+    /* __________________________________________________________
+    Adds a new client, validating that name and phone are present
+    and checking that the client is not already registered.
+    ___________________________________________________________ */
     private Client addClient(String name, String phone) 
     {
         if (name == null || name.isBlank() || phone == null || phone.isBlank()) 
@@ -59,4 +62,27 @@ public class PochitaBakery {
 
         return repository.insertClient(cleanName, cleanPhone);
     }
+
+    /* __________________________________________________________
+    Deletes an order by its ID.
+    Throws an exception if no order exists with that ID.
+    ___________________________________________________________ */
+
+    public void deleteOrder(int orderId) 
+    {
+        if (!repository.dropOrder(orderId)) 
+            { throw new IllegalArgumentException("Order ID does not match any existing order."); }
+    } 
+
+
+    /* __________________________________________________________
+    Deletes a client and all of their orders by client ID.
+    Throws an exception if no client exists with that ID.
+    ___________________________________________________________ */
+
+    public void deleteClient(int clientId) 
+    {
+        if (!repository.dropClient(clientId)) 
+            { throw new IllegalArgumentException("Client ID does not match any existing client."); }
+    } 
 }
