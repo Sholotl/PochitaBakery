@@ -1,20 +1,37 @@
 'use strict';
+/*
+Vector illustration of the cake. It uses the same values that are sent
+to the backend, so the picture always matches the order being placed.
+*/
 
-// Ilustración vectorial; usa los mismos valores que se envían al backend.
-function cakeArtwork(cake) {
-  const crumb = { VANILLA: '#e8bb7b', LEMON: '#ebce61', CHOCOLATE: '#67412e', STRAWBERRY: '#d9868f', RED_VELVET: '#9b3943' }[cake.flavor];
+/* __________________________________________________________
+   Builds the SVG markup (as a string) for a cake configuration:
+   plate, tiers with their shape, cover and toppings, and a slice
+   showing the flavor.
+   ___________________________________________________________ */
+function cakeArtwork(cake)
+{
+  const crumb = { VANILLA: '#e8bb7b', LEMON: '#ebce61', CHOCOLATE: '#67412e', STRAWBERRY: '#d9868f', 'RED VELVET': '#9b3943' }[cake.flavor];
   const [light, middle, shade] = {
-    WHIPPED_CREAM: ['#fffdf7', '#f7efe1', '#d9cab8'],
-    BUTTERCREAM:   ['#fff1c6', '#ecd39d', '#c1a171'],
-    FONDANT:       ['#ffebea', '#e9b8ba', '#bf8e94']
+    'WHIPPED CREAM': ['#fffdf7', '#f7efe1', '#d9cab8'],
+    BUTTERCREAM:     ['#fff1c6', '#ecd39d', '#c1a171'],
+    FONDANT:         ['#ffebea', '#e9b8ba', '#bf8e94']
   }[cake.cover];
-  const size = { SMALL: .77, MEDIUM: .85, LARGE: .93, EXTRA_LARGE: 1 }[cake.size];
-  const ellipse = (x, y, rx, ry, color) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + color + '"/>';
+  const size = { SMALL: .77, MEDIUM: .85, LARGE: .93, 'EXTRA-LARGE': 1 }[cake.size];
 
-  function outline() {
+  const ellipse = (x, y, rx, ry, color) =>
+    '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + color + '"/>';
+
+  /* __________________________________________________________
+     Returns the SVG path of the cake outline for the chosen shape.
+     ___________________________________________________________ */
+  function outline()
+  {
     if (cake.shape === 'SQUARE') return 'M-90 -10 L15 -34 L90 8 L-15 32 Z';
     if (cake.shape === 'HEART') return 'M0 36 C-19 24 -96 9 -88 -12 C-81 -37 -24 -39 0 -18 C27 -41 80 -35 88 -15 C101 6 35 29 0 36Z';
     if (cake.shape === 'ROUND') return 'M-92 0 A92 31 0 1 0 92 0 A92 31 0 1 0 -92 0Z';
+
+    // STAR and FLOWER are generated point by point.
     const points = [];
     const star = cake.shape === 'STAR';
     const count = star ? 10 : 120;
@@ -27,25 +44,37 @@ function cakeArtwork(cake) {
   }
   const path = outline();
 
-  function topping(x, y, i) {
-    if (cake.toppings === 'FRESH_FRUIT') return ellipse(x, y, 6, 4.7, '#a93148') + ellipse(x - 1.5, y - 2, 1.7, 1, '#f7b7a8') + ellipse(x + 2, y - 4.4, 2.8, 1.1, '#688052');
+  /* __________________________________________________________
+     Returns the SVG of one topping piece placed at (x, y).
+     The index i only varies the sprinkle colors.
+     ___________________________________________________________ */
+  function topping(x, y, i)
+  {
+    if (cake.toppings === 'FRESH FRUIT') return ellipse(x, y, 6, 4.7, '#a93148') + ellipse(x - 1.5, y - 2, 1.7, 1, '#f7b7a8') + ellipse(x + 2, y - 4.4, 2.8, 1.1, '#688052');
     if (cake.toppings === 'COOKIES') return ellipse(x, y, 7, 4.8, '#ad7549') + ellipse(x, y - 1, 6.5, 4, '#dbab72') + ellipse(x - 2, y - 1, 1, 1, '#694734') + ellipse(x + 2, y, 1.2, 1, '#694734');
-    if (cake.toppings === 'CHOCOLATE_CHIPS') return '<path d="M' + (x - 3) + ' ' + y + 'q2 -2 3 -6q1 4 3 6q-3 3 -6 0" fill="#513126"/>';
+    if (cake.toppings === 'CHOCOLATE CHIPS') return '<path d="M' + (x - 3) + ' ' + y + 'q2 -2 3 -6q1 4 3 6q-3 3 -6 0" fill="#513126"/>';
     if (cake.toppings === 'SPRINKLES') return '<path d="M' + x + ' ' + y + 'l3 1.4" stroke="' + ['#b83b57', '#568883', '#e5a448', '#b78cbe'][i % 4] + '" stroke-width="2.4" stroke-linecap="round"/>';
     return '';
   }
 
-  function tier(scale, baseline, decorate) {
+  /* __________________________________________________________
+     Draws one tier: walls, cover texture, top surface and, only
+     on the highest tier, the toppings. Returns a positioned <g>.
+     ___________________________________________________________ */
+  function tier(scale, baseline, decorate)
+  {
     let body = '';
-    // Contornos superpuestos y desplazados forman paredes continuas
-    // incluso en formas cóncavas.
+
+    // Overlapping, shifted outlines form continuous walls even for concave shapes.
     for (let y = 40; y >= 1; y--) body += '<path d="' + path + '" transform="translate(0 ' + y + ')" fill="url(#icing-wall)"/>';
+
     if (cake.cover !== 'FONDANT') {
-      for (const y of (cake.cover === 'WHIPPED_CREAM' ? [10, 19, 28, 37] : [33, 37])) {
+      for (const y of (cake.cover === 'WHIPPED CREAM' ? [10, 19, 28, 37] : [33, 37])) {
         body += '<path d="' + path + '" transform="translate(0 ' + y + ')" fill="none" stroke="' + shade + '" stroke-width="1" opacity=".46"/>';
       }
     }
     body += '<path d="' + path + '" fill="url(#icing-top)" stroke="' + shade + '" stroke-width=".8"/>';
+
     if (decorate) {
       const count = cake.toppings === 'SPRINKLES' ? 55 : 14;
       for (let i = 0; i < count; i++) {
@@ -59,6 +88,7 @@ function cakeArtwork(cake) {
     return '<g transform="translate(144 ' + baseline + ') scale(' + scale + ')">' + body + '</g>';
   }
 
+  // Stack the tiers from the bottom up; each one is smaller than the previous.
   let levels = '', base = 197;
   for (let i = 0; i < Number(cake.floors); i++) {
     const scale = size * (1 - .22 * i);
@@ -79,7 +109,14 @@ function cakeArtwork(cake) {
     ellipse(144, 201, 113, 32, '#cebdac') + ellipse(144, 197, 114, 32, '#f6eee3') + levels + slice;
 }
 
-function renderCakePreview(svg, cake) {
+/* __________________________________________________________
+   Draws the cake inside an <svg> element and sets an accessible
+   description built from the chosen options.
+   ___________________________________________________________ */
+function renderCakePreview(svg, cake)
+{
   svg.innerHTML = cakeArtwork(cake);
-  svg.setAttribute('aria-label', ['shape', 'size', 'flavor', 'cover', 'toppings'].map(k => etiqueta(k, cake[k])).join(', ') + ', ' + cake.floors + ' piso(s)');
+  svg.setAttribute('aria-label',
+    ['shape', 'size', 'flavor', 'cover', 'toppings'].map(k => labelOf(k, cake[k])).join(', ') +
+    ', ' + cake.floors + ' floor(s)');
 }
