@@ -201,7 +201,3 @@ java -cp "out;lib/*" controller.PochitaController
 Una vez iniciado, el servidor queda disponible en
 `http://localhost:8080`.
 
-
-
-
-arreglalo todo, has ue funcione con el back. organizalo y en general solo dame todos los archivos con su estructura. Luego la explicación. Ten en cuenta esto. el deseño que ahora tiene el front, no tiene una seccion para elminar ordenes o clinete. quita todo lo que funcione para el back, como crear cliente. Tambien la pagina principal tiene una seccion de total de cliente etc. quita toda esa infomración debe estar más limpia la interfaz. nada de divs para hacer relleno.
