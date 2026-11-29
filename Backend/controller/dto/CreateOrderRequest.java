@@ -1,4 +1,4 @@
-package repository.dto;
+package controller.dto;
 
 /*
 This record describes the JSON the frontend sends to create an order.

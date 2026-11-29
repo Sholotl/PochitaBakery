@@ -1,4 +1,4 @@
-package repository.dto;
+package controller.dto;
 /*
 This record describes the JSON the backend sends back for an order.
 It is built from an Order with from(), and it includes the total
