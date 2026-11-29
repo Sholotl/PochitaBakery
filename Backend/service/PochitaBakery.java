@@ -37,7 +37,7 @@ public class PochitaBakery {
         {
             client = repository.findClientById(clientId);
             if (client == null) 
-                { throw new IllegalArgumentException("Client ID does not match any existing client."); }
+                { throw new NotFoundException("Client ID does not match any existing client."); }
         } 
 
         cake = new Cake(flavor, cover, toppings, shape, size, floors);
@@ -72,7 +72,7 @@ public class PochitaBakery {
     public void deleteOrder(int orderId) 
     {
         if (!repository.dropOrder(orderId)) 
-            { throw new IllegalArgumentException("Order ID does not match any existing order."); }
+            { throw new NotFoundException("Order ID does not match any existing order."); }
     } 
 
 
@@ -84,7 +84,7 @@ public class PochitaBakery {
     public void deleteClient(int clientId) 
     {
         if (!repository.dropClient(clientId)) 
-            { throw new IllegalArgumentException("Client ID does not match any existing client."); }
+            { throw new NotFoundException("Client ID does not match any existing client."); }
     }
     
     /* __________________________________________________________
@@ -95,7 +95,7 @@ public class PochitaBakery {
     {
         Order order = repository.findOrderById(orderId);
         if (order == null) 
-            { throw new IllegalArgumentException("Order ID does not match any existing order."); }
+            { throw new NotFoundException("Order ID does not match any existing order."); }
         return order;
     }
 }

@@ -1,6 +1,13 @@
 # PochitaBakery
 
-## Estructura del backend
+## Backend
+
+El backend está escrito en Java y organiza el código en modelos, lógica de
+negocio y acceso a datos. La persistencia se realiza en SQLite mediante JDBC.
+Por ahora, `PochitaController.java` solo declara el paquete `controller`:
+no hay endpoints HTTP ni una capa de comunicación implementada en ese archivo.
+
+### Estructura
 
 ```text
 Backend/
@@ -8,7 +15,7 @@ Backend/
 │   └── PochitaController.java
 ├── data/
 │   ├── pochita.db
-│   └── pochita.sql
+│   └── schema.sql
 ├── model/
 │   ├── Cake.java
 │   ├── Client.java
@@ -16,21 +23,79 @@ Backend/
 ├── repository/
 │   └── PochitaRepository.java
 └── service/
-    └── PochitaBakery.java
+    ├── PochitaBakery.java
+    └── prueba.java
 ```
 
-### Paquetes y clases
+El controlador JDBC de SQLite está en `lib/sqlite-jdbc-3.54.1.0.jar`, fuera de
+la carpeta `Backend`.
 
-- **`controller/PochitaController.java`**: reservado para recibir y atender las solicitudes de la aplicación. Actualmente solo declara el paquete; todavía no implementa endpoints ni comunicación con el frontend.
-- **`model/Cake.java`**: representa la configuración de un pastel (sabor, cubierta, toppings, forma, tamaño y pisos). Calcula el precio de cada opción y el precio total.
-- **`model/Client.java`**: representa a un cliente con su identificador, nombre y teléfono.
-- **`model/Order.java`**: representa un pedido asociado a un cliente y un pastel. Guarda la fecha de entrega y el estado; obtiene el precio total a partir del pastel.
-- **`repository/PochitaRepository.java`**: espacio previsto para las operaciones de persistencia y acceso a la base de datos. El archivo está vacío por ahora.
-- **`service/PochitaBakery.java`**: espacio previsto para la lógica de gestión de pedidos. Actualmente contiene un método `addOrder()` sin implementar; las demás operaciones aparecen descritas como comentarios en el archivo.
+### Responsabilidad de las clases
 
-### Datos
+- **`model/Cake.java`**: representa la configuración del pastel (sabor,
+  cobertura, toppings, forma, tamaño y pisos). Calcula el costo de cada opción
+  y suma esos valores para obtener el precio total.
+- **`model/Client.java`**: contiene el identificador, nombre y teléfono de un
+  cliente.
+- **`model/Order.java`**: asocia un cliente con un pastel y una fecha de
+  entrega. El precio se obtiene del pastel mediante `getTotalPrice()`; no se
+  almacena como dato del pedido.
+- **`service/PochitaBakery.java`**: coordina los casos de uso y aplica
+  validaciones de clientes y existencia de pedidos antes de delegar la
+  persistencia.
+- **`repository/PochitaRepository.java`**: abre conexiones SQLite y ejecuta
+  consultas preparadas para crear, buscar y eliminar clientes y pedidos.
+  Convierte filas de la base de datos en objetos del modelo.
+- **`controller/PochitaController.java`**: aún no contiene lógica de
+  controlador; actualmente no expone una API para invocar el servicio.
+- **`service/prueba.java`**: ejemplo sencillo que consulta el pedido con ID 1
+  e imprime sus datos y precio.
 
-- **`data/pochita.sql`**: define las tablas `clients` y `orders`, su relación y restricciones para los pisos y estados permitidos.
-- **`data/pochita.db`**: archivo de base de datos SQLite del proyecto.
+### Flujo de las operaciones
 
-La aplicación también incluye el controlador JDBC de SQLite en `lib/sqlite-jdbc-3.54.1.0.jar`.
+#### Crear un pedido
+
+1. Se llama a `PochitaBakery.addOrder(...)` con los datos del cliente, pastel y
+   entrega.
+2. Para un cliente nuevo, el servicio valida que nombre y teléfono no estén
+   vacíos, limpia los espacios exteriores y verifica que no exista ya esa
+   combinación de nombre y teléfono. Después lo crea en el repositorio. Para
+   un cliente existente, busca su ID y rechaza la operación si no lo encuentra.
+3. El servicio crea un `Cake` con las opciones recibidas.
+4. El repositorio inserta el pedido relacionado con el cliente y devuelve un
+   `Order` con el ID generado por SQLite.
+
+```text
+Llamada -> PochitaBakery -> validación/selección del cliente
+                         -> Cake -> PochitaRepository -> SQLite
+                                                   <- Order con ID
+```
+
+La validación de las opciones del pastel y de la fecha de entrega se delega
+actualmente al frontend; el servicio solo recorta espacios de la fecha.
+
+#### Consultar y eliminar
+
+- `getOrderById(id)` pide el pedido al repositorio, que une las tablas de
+  pedidos y clientes y reconstruye `Order`, `Client` y `Cake`. Si no existe,
+  el servicio lanza `IllegalArgumentException`.
+- `deleteOrder(id)` elimina un pedido y lanza `IllegalArgumentException` si no
+  había un pedido con ese ID.
+- `deleteClient(id)` elimina primero los pedidos del cliente y luego el
+  cliente; lanza `IllegalArgumentException` si el cliente no existía.
+
+Los errores SQL del repositorio se propagan como `RuntimeException`.
+
+### Persistencia
+
+`data/schema.sql` define dos tablas:
+
+- **`clients`**: guarda nombre y teléfono; la combinación de ambos es única.
+- **`orders`**: guarda las opciones del pastel y la fecha de entrega, y enlaza
+  cada fila con un cliente mediante `client_id`. El número de pisos está
+  restringido a valores entre 1 y 3.
+
+El archivo `data/pochita.db` es la base SQLite del proyecto. Cada conexión
+habilita las claves foráneas. El repositorio usa la ruta relativa
+`Backend/data/pochita.db`, por lo que se espera ejecutarlo desde la raíz del
+repositorio.
