@@ -1,5 +1,8 @@
 # PochitaBakery
 
+javac -cp "lib/*" -d out $(find Backend -name "*.java")
+java -cp "out;lib/*" controller.PochitaController
+
 ## Backend
 
 El backend está escrito en Java y organiza el código en modelos, lógica de
